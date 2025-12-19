@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    container_name: container-tag-finder
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # MCP server - runs via stdio, typically used with socat or similar for network access
+  # This service is meant to be used with `docker compose run mcp` for local MCP connections
+  mcp:
+    build: .
+    container_name: container-tag-mcp
+    command: ["container-tag-mcp"]
+    stdin_open: true
+    tty: true
+    profiles:
+      - mcp
+
+
+
+
+
